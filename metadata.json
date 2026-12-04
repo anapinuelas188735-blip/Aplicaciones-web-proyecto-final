@@ -1,0 +1,6 @@
+{
+  "name": "Sistema de Apartado y Disponibilidad de Aulas",
+  "description": "Plataforma institucional para la gestión y apartado de aulas, verificación de disponibilidad horaria y carga de catálogo oficial de clases vía Excel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
