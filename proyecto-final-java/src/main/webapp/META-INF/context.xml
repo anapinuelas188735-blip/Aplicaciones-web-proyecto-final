@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Context>
+    <!-- Recurso JNDI configurado en Tomcat fuera del codigo fuente Java -->
+    <Resource name="jdbc/AulasDB"
+              auth="Container"
+              type="javax.sql.DataSource"
+              maxTotal="20"
+              maxIdle="10"
+              maxWaitMillis="-1"
+              username="USUARIO_BD"
+              password="CONTRASENA_BD"
+              driverClassName="com.mysql.cj.jdbc.Driver"
+              url="jdbc:mysql://localhost:3306/sistema_aulas_itson?useSSL=false&amp;serverTimezone=UTC&amp;characterEncoding=UTF-8"/>
+</Context>

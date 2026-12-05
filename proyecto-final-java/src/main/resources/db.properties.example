@@ -1,0 +1,7 @@
+# Configuracion externa de conexion a base de datos (copiar a db.properties)
+# Nunca almacenar credenciales reales en el codigo fuente ni subir db.properties a Git.
+db.url=jdbc:mysql://localhost:3306/sistema_aulas_itson?useSSL=false&serverTimezone=UTC&characterEncoding=UTF-8
+db.user=USUARIO_BD
+db.password=CONTRASENA_BD
+jwt.secret=CAMBIAR_POR_LLAVE_SECRETA_DE_32_BYTES_MINIMO
+upload.dir=/var/tomcat/uploads/aulas

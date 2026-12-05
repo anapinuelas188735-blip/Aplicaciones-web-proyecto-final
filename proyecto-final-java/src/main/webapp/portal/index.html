@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Portal publico moderno para consulta de disponibilidad de aulas, horarios semanales de lunes a sabado y apartado mediante API REST con JWT." />
+    <meta name="author" content="Equipo Aplicaciones Web ITSON" />
+    <meta name="theme-color" content="#0077c8" />
+    <meta property="og:title" content="Portal Público — Disponibilidad y Apartado de Aulas" />
+    <meta property="og:description" content="Consulta de aulas por edificio y horario (Lunes a Sabado) con reservacion en linea." />
+    <meta property="og:type" content="website" />
+    <title>Portal Público — Disponibilidad y Apartado de Aulas</title>
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+    <header id="portal-header" class="site-header">
+        <div class="header-inner">
+            <div class="brand-group">
+                <img src="img/logo-aulas.svg" alt="Logotipo del Portal de Aulas" width="42" height="42" />
+                <div>
+                    <h1>Disponibilidad y Apartado de Aulas</h1>
+                    <p>Portal Público Desacoplado • Lunes a Sábado</p>
+                </div>
+            </div>
+
+            <nav aria-label="Navegación principal del portal">
+                <ul class="nav-list">
+                    <li><a href="#sec-buscador">Buscador</a></li>
+                    <li><a href="#sec-horario">Horario Semanal</a></li>
+                    <li><a href="#sec-apartar">Apartar Aula</a></li>
+                    <li><a href="#sec-apartados">Apartados</a></li>
+                    <li><a href="../login" class="btn-outline">Panel Clásico</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page-main portal-grid">
+        <!-- Seccion de Autenticacion JWT y estado BOM -->
+        <section id="sec-jwt" class="panel-section" aria-labelledby="jwt-title">
+            <div class="section-head">
+                <div>
+                    <h2 id="jwt-title">Sesión API REST (JWT)</h2>
+                    <p id="bom-info" class="muted-text"></p>
+                </div>
+                <span id="jwt-badge" class="badge badge-warn">Sin token JWT</span>
+            </div>
+
+            <form id="jwt-login-form" class="inline-form">
+                <div class="field-group">
+                    <label for="jwt-user">Usuario API</label>
+                    <input id="jwt-user" name="username" type="text" required placeholder="Ej. tecnico" />
+                </div>
+                <div class="field-group">
+                    <label for="jwt-pass">Contraseña</label>
+                    <input id="jwt-pass" name="password" type="password" required placeholder="Contraseña" />
+                </div>
+                <button type="submit" class="btn-primary">Iniciar Sesión JWT</button>
+                <button type="button" id="btn-logout-jwt" class="btn-secondary">Cerrar Sesión</button>
+            </form>
+            <div id="jwt-feedback" class="feedback-slot" aria-live="polite"></div>
+        </section>
+
+        <!-- Seccion 1: Buscador interactivo sin recargar pagina (con subtitulos por edificio) -->
+        <section id="sec-buscador" class="panel-section" aria-labelledby="search-title">
+            <h2 id="search-title">Buscador de Aulas por Edificio</h2>
+            <form id="search-form" class="filter-bar">
+                <div class="field-group">
+                    <label for="filter-edificio">Edificio</label>
+                    <select id="filter-edificio" name="edificioId">
+                        <option value="">Todos los edificios</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="filter-tipo">Tipo</label>
+                    <select id="filter-tipo" name="tipo">
+                        <option value="">Todos</option>
+                        <option value="Aula Teórica">Aula Teórica</option>
+                        <option value="Laboratorio">Laboratorio</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="filter-capacidad">Capacidad mínima</label>
+                    <input id="filter-capacidad" name="capacidadMin" type="number" min="0" max="300" value="0" />
+                </div>
+                <div class="field-group">
+                    <label for="filter-texto">Código o nombre</label>
+                    <input id="filter-texto" name="q" type="text" placeholder="Ej. 111, 600, CUM" />
+                </div>
+                <button type="submit" class="btn-primary">Buscar</button>
+            </form>
+
+            <div id="loading-aulas" class="loading-msg" hidden>Cargando aulas desde la API REST...</div>
+            <div id="aulas-por-edificio" class="buildings-container"></div>
+        </section>
+
+        <!-- Seccion 2: Cuadricula Semanal Lunes a Sabado (Tabla thead / tbody) -->
+        <section id="sec-horario" class="panel-section" aria-labelledby="schedule-title">
+            <div class="section-head">
+                <h2 id="schedule-title">Horario Semanal del Aula (Lunes a Sábado)</h2>
+                <div class="field-group inline-select">
+                    <label for="schedule-aula-select">Aula:</label>
+                    <select id="schedule-aula-select"></select>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="data-table" id="tabla-horario">
+                    <thead>
+                        <tr>
+                            <th>Horario</th>
+                            <th>Lunes</th>
+                            <th>Martes</th>
+                            <th>Miércoles</th>
+                            <th>Jueves</th>
+                            <th>Viernes</th>
+                            <th>Sábado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-horario">
+                        <tr>
+                            <td colspan="7">Selecciona un aula para consultar su horario semanal.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Seccion 3: Formulario completo con todos los tipos HTML5 requeridos en Unidad II -->
+        <section id="sec-apartar" class="panel-section" aria-labelledby="reserve-title">
+            <h2 id="reserve-title">Apartar un Aula</h2>
+            <form id="reservation-form" class="grid-form">
+                <div class="field-group">
+                    <label for="res-aula">Aula o Laboratorio</label>
+                    <select id="res-aula" name="aulaId" required></select>
+                </div>
+
+                <div class="field-group">
+                    <label for="res-solicitante">Nombre del solicitante</label>
+                    <input id="res-solicitante" name="solicitante" type="text" required minlength="3" pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ .]{3,80}" placeholder="Ej. Dra. Laura Mendoza" />
+                </div>
+
+                <div class="field-group">
+                    <label for="res-correo">Correo institucional</label>
+                    <input id="res-correo" name="correoSolicitante" type="email" required placeholder="nombre@itson.edu.mx" />
+                </div>
+
+                <div class="field-group">
+                    <label for="res-fecha">Fecha del apartado</label>
+                    <input id="res-fecha" name="fecha" type="date" required min="2026-01-01" max="2027-12-31" />
+                </div>
+
+                <div class="field-group">
+                    <label for="res-inicio">Hora de inicio</label>
+                    <select id="res-inicio" name="horaInicio" required>
+                        <option value="07:00">07:00 a. m.</option>
+                        <option value="07:30">07:30 a. m.</option>
+                        <option value="08:00">08:00 a. m.</option>
+                        <option value="08:30">08:30 a. m.</option>
+                        <option value="09:00">09:00 a. m.</option>
+                        <option value="09:30">09:30 a. m.</option>
+                        <option value="10:00">10:00 a. m.</option>
+                        <option value="10:30">10:30 a. m.</option>
+                        <option value="11:00">11:00 a. m.</option>
+                        <option value="12:00">12:00 p. m.</option>
+                        <option value="14:00">02:00 p. m.</option>
+                        <option value="16:00">04:00 p. m.</option>
+                        <option value="18:00">06:00 p. m.</option>
+                    </select>
+                </div>
+
+                <div class="field-group">
+                    <label for="res-fin">Hora de fin</label>
+                    <select id="res-fin" name="horaFin" required>
+                        <option value="08:00">08:00 a. m.</option>
+                        <option value="09:00">09:00 a. m.</option>
+                        <option value="10:00">10:00 a. m.</option>
+                        <option value="11:00">11:00 a. m.</option>
+                        <option value="12:00">12:00 p. m.</option>
+                        <option value="13:30">01:30 p. m.</option>
+                        <option value="15:00">03:00 p. m.</option>
+                        <option value="17:00">05:00 p. m.</option>
+                        <option value="19:30">07:30 p. m.</option>
+                    </select>
+                </div>
+
+                <fieldset class="field-group full-width">
+                    <legend>Tipo de evento</legend>
+                    <div class="radio-row">
+                        <label><input type="radio" name="tipoEvento" value="Clase Extra" checked required /> Clase Extra</label>
+                        <label><input type="radio" name="tipoEvento" value="Taller" /> Taller</label>
+                        <label><input type="radio" name="tipoEvento" value="Examen" /> Examen</label>
+                        <label><input type="radio" name="tipoEvento" value="Junta" /> Junta</label>
+                    </div>
+                </fieldset>
+
+                <div class="field-group full-width">
+                    <label for="res-archivo">Oficio o comprobante opcional (PDF/Imagen)</label>
+                    <input id="res-archivo" name="archivoAdjunto" type="file" accept=".pdf,.png,.jpg,.jpeg" />
+                </div>
+
+                <div class="field-group full-width">
+                    <label for="res-motivo">Motivo y observaciones</label>
+                    <textarea id="res-motivo" name="motivo" rows="3" required minlength="5" placeholder="Describa la actividad academica a realizar"></textarea>
+                </div>
+
+                <div class="field-group full-width">
+                    <label class="check-inline">
+                        <input id="res-soporte" name="requiereSoporteAv" type="checkbox" checked />
+                        <span>Requiere soporte audiovisual y cañón</span>
+                    </label>
+                </div>
+
+                <div class="form-actions full-width">
+                    <button type="submit" class="btn-primary">Confirmar Apartado</button>
+                </div>
+            </form>
+            <div id="reservation-feedback" class="feedback-slot" aria-live="polite"></div>
+        </section>
+
+        <!-- Seccion 4: Apartados realizados ordenados del mas actual por fecha -->
+        <section id="sec-apartados" class="panel-section" aria-labelledby="res-list-title">
+            <div class="section-head">
+                <h2 id="res-list-title">Apartados Registrados (Más actuales primero)</h2>
+                <button type="button" id="btn-refresh-apartados" class="btn-secondary">Actualizar lista</button>
+            </div>
+            <div id="apartados-list" class="cards-grid"></div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>Sistema de Apartado y Disponibilidad de Aulas • Contacto: <a href="mailto:audiovisual@itson.edu.mx">audiovisual@itson.edu.mx</a></p>
+    </footer>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
