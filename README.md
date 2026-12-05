@@ -186,17 +186,3 @@ Para facilitar la evaluación del proyecto, el sistema cuenta con las siguientes
 - [Arquitectura Técnica (`docs/ARQUITECTURA.md`)](docs/ARQUITECTURA.md)
 - [Manual de Usuario (`docs/MANUAL_USUARIO.md`)](docs/MANUAL_USUARIO.md)
 
----
-
-## Cómo Subir a GitHub
-
-Si acabas de descargar el proyecto y deseas publicarlo en tu repositorio de GitHub:
-
-```bash
-git init
-git add .
-git commit -m "Proyecto final: Sistema de Apartado y Disponibilidad de Aulas"
-git branch -M main
-git remote add origin https://github.com/TU_USUARIO/TU_REPOSITORIO.git
-git push -u origin main
-```
